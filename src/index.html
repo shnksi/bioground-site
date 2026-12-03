@@ -186,6 +186,7 @@
             <div class="ledger-body">
               <p>Validates and compiles AlphaFold 3 JSON, Boltz-2 YAML, Chai-1 FASTA + restraints CSV, and Protenix JSON through one typed <code>ComplexSpec</code>. Audits predicted mmCIF/PDB coordinates for <code>_struct_conn</code>-aware steric clashes, peptide breaks, RDKit ligand geometry, 3D restraint satisfaction, confidence ranking honesty, inter-domain PAE, and dropped-restraint logs. Verified against real PDB structures <code>6OIM</code> (covalent KRAS G12C + sotorasib) and <code>1ATP</code> (PKA <code>TPO197</code>/<code>SEP338</code> + PKI).</p>
               <div class="ledger-links">
+                <a href="https://github.com/shnksi/foldground">Repository</a>
                 <a href="#workbench">Try client-side verifier</a>
                 <a href="./articles/silent-failures-cofolding.html">Silent failure write-up</a>
               </div>
@@ -211,11 +212,11 @@
               <div class="ledger-meta">chaidiscovery/chai-lab, jwohlwend/boltz, bytedance/Protenix, rcsb/rcsb-mcp</div>
             </div>
             <div class="ledger-body">
-              <p><strong>1. bytedance/Protenix (ion MSA &amp; templates):</strong> Missing <code>"ion"</code> handling in inference featurizers resolves unmapped chain IDs to <code>-1</code>, silently overwriting protein residues with their C-terminus when an ion precedes a protein (18/18 tests passing).</p>
-              <p><strong>2. bytedance/Protenix (AF3 clash threshold &amp; dtype):</strong> <code>calculate_clash()</code> forwards AF3 threshold to disabled <code>vdw_clash_threshold</code>, and <code>af3_clash_details</code> allocates <code>torch.bool</code> instead of <code>torch.float32</code> (9/9 tests passing).</p>
-              <p><strong>3. jwohlwend/boltz (<code>parse_mmcif</code>):</strong> Parameter <code>compute_interfaces: bool = True</code> shadows module function <code>compute_interfaces()</code>, crashing default <code>parse_mmcif()</code> / <code>parse_pdb()</code> calls with <code>TypeError</code> (2/2 tests passing).</p>
-              <p><strong>4. chaidiscovery/chai-lab (<code>is_d_polypeptide</code>):</strong> Compares <code>gemmi.Entity</code> directly to <code>gemmi.PolymerType.PeptideD</code>, returning <code>False</code> for every D-peptide.</p>
-              <p><strong>5. rcsb/rcsb-mcp (<code>seqcoord.py</code>):</strong> <code>SEQCOORD_GRAPHQL_URL</code> typo sends GraphiQL editor links to POST-only <code>/graphql</code> (HTTP 405) instead of <code>/graphiql/index.html</code> (872/872 tests passing).</p>
+              <p><strong>1. <a href="https://github.com/bytedance/Protenix/pull/372">bytedance/Protenix#372</a> (ion MSA &amp; templates):</strong> Missing <code>"ion"</code> handling in inference featurizers resolves unmapped chain IDs to <code>-1</code>, silently overwriting protein residues with their C-terminus when an ion precedes a protein (18/18 tests passing).</p>
+              <p><strong>2. <a href="https://github.com/bytedance/Protenix/pull/373">bytedance/Protenix#373</a> (AF3 clash threshold &amp; dtype):</strong> <code>calculate_clash()</code> forwards AF3 threshold to disabled <code>vdw_clash_threshold</code>, and <code>af3_clash_details</code> allocates <code>torch.bool</code> instead of <code>torch.float32</code> (9/9 tests passing).</p>
+              <p><strong>3. <a href="https://github.com/jwohlwend/boltz/pull/738">jwohlwend/boltz#738</a> (<code>parse_mmcif</code>):</strong> Parameter <code>compute_interfaces: bool = True</code> shadows module function <code>compute_interfaces()</code>, crashing default <code>parse_mmcif()</code> / <code>parse_pdb()</code> calls with <code>TypeError</code> (2/2 tests passing).</p>
+              <p><strong>4. <a href="https://github.com/chaidiscovery/chai-lab/pull/440">chaidiscovery/chai-lab#440</a> (<code>is_d_polypeptide</code>):</strong> Compares <code>gemmi.Entity</code> directly to <code>gemmi.PolymerType.PeptideD</code>, returning <code>False</code> for every D-peptide.</p>
+              <p><strong>5. <a href="https://github.com/rcsb/rcsb-mcp/pull/11">rcsb/rcsb-mcp#11</a> (<code>seqcoord.py</code>):</strong> <code>SEQCOORD_GRAPHQL_URL</code> typo sends GraphiQL editor links to POST-only <code>/graphql</code> (HTTP 405) instead of <code>/graphiql/index.html</code> (872/872 tests passing).</p>
             </div>
           </div>
         </div>
@@ -228,7 +229,7 @@
           <div>
             <h2>Open computational study: PPP2R2B isoform &amp; PP2A holoenzyme 3D audit</h2>
             <p class="section-sub">
-              A fully reproducible, offline-cached structural audit across all 7 UniProtKB isoforms of human <em>PPP2R2B</em> (<code>Q00005</code>), 4 experimental PP2A-B55 holoenzymes (<code>3DW8</code>, <code>8SO0</code>, <code>9C6B</code>, <code>9MZW</code>), AlphaFold DB v6 pLDDT/PAE, gnomAD v4 constraint, and ClinVar.
+              A fully reproducible, offline-cached structural audit across all 7 UniProtKB isoforms of human <em>PPP2R2B</em> (<code>Q00005</code>), 4 experimental PP2A-B55 holoenzymes (<code>3DW8</code>, <code>8SO0</code>, <code>9C6B</code>, <code>9MZW</code>), AlphaFold DB v6 pLDDT/PAE, gnomAD v4 constraint, and ClinVar. <a href="https://github.com/shnksi/ppp2r2b-isoform-audit">Read the full study &amp; code on GitHub</a>.
             </p>
           </div>
         </div>
@@ -318,7 +319,7 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <span>bioground — Built by Shashank Singhal. MIT-licensed open tooling.</span>
-      <span><a href="https://shnksi.com">shnksi.com</a> &middot; <a href="https://github.com/shnksi/protein-ground">protein-ground</a> &middot; <a href="https://github.com/shnksi/chai-ground">chai-ground</a></span>
+      <span><a href="https://shnksi.com">shnksi.com</a> &middot; <a href="https://github.com/shnksi/protein-ground">protein-ground</a> &middot; <a href="https://github.com/shnksi/foldground">foldground</a> &middot; <a href="https://github.com/shnksi/ppp2r2b-isoform-audit">ppp2r2b-isoform-audit</a> &middot; <a href="https://github.com/shnksi/chai-ground">chai-ground</a></span>
     </div>
   </footer>
 
