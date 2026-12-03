@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>bioground — Verification, evals, and reliability tooling for Bio AI</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23102030'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23ffffff'%3Eb%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Open-source verification, preregistered benchmarks, cross-engine co-folding linters, and reproducible structural biology audits by Shashank Singhal." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark">bioground</span>
+        <span class="brand-byline">Shashank Singhal</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav">
+          <li><a href="#workbench">Verifier</a></li>
+          <li><a href="#eval-v3">Eval v3</a></li>
+          <li><a href="#stack">Stack &amp; PRs</a></li>
+          <li><a href="#ppp2r2b">PPP2R2B Study</a></li>
+          <li><a href="#writing">Writing</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="workbench">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>Verification, evals, and reliability tooling for Bio AI</h1>
+          <p class="hero-lead">
+            AI agents and structure-prediction models fail quietly in structural biology: shifted residue numbering, dropped restraints, truncated PAE files, asymmetric units mistaken for assemblies, and unmodelled loops treated as 3D coordinates. These open-source tools catch those errors before compute or lab time is spent.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#eval-v3">Inspect Eval v3 results</a>
+            <a class="btn" href="https://github.com/shnksi/protein-ground">View proteinground on GitHub</a>
+          </div>
+          <div class="hero-facts">
+            <div>
+              <span class="fact-label">Eval v3 (360 episodes, unprimed)</span>
+              <span class="fact-value">Haiku + tools (97.8%, $0.04) beats Opus raw APIs (91.1%, $2.99)</span>
+            </div>
+            <div>
+              <span class="fact-label">Co-folding verification</span>
+              <span class="fact-value">AF3, Boltz-2, Chai-1, Protenix lint, compile &amp; 3D audit</span>
+            </div>
+            <div>
+              <span class="fact-label">Upstream correctness fixes</span>
+              <span class="fact-value">5 verified bugfix PRs across chai-lab, Boltz, Protenix &amp; RCSB MCP</span>
+            </div>
+            <div>
+              <span class="fact-label">Open structural study</span>
+              <span class="fact-value">PPP2R2B (Q00005) 7-isoform &amp; PP2A holoenzyme 3D audit</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="workbench" aria-label="Interactive Bio-AI Pre-Flight and mmCIF Verifier">
+          <div class="workbench-bar">
+            <span class="workbench-title">Live browser pre-flight &amp; mmCIF verifier</span>
+            <select id="wb-mode" class="mode-select" aria-label="Input format">
+              <option value="chai1">Chai-1 FASTA + restraints</option>
+              <option value="af3">AlphaFold 3 JSON</option>
+              <option value="boltz2">Boltz-2 YAML</option>
+              <option value="mmcif">mmCIF structural trap audit</option>
+            </select>
+          </div>
+          <div id="preset-strip" class="preset-strip" role="group" aria-label="Structural trap presets"></div>
+          <div class="workbench-body">
+            <p id="wb-caption" class="preset-caption"></p>
+            <div class="input-row">
+              <label for="wb-input">Input specification or mmCIF block</label>
+              <span id="wb-summary" style="color:var(--ink-muted)"></span>
+            </div>
+            <textarea id="wb-input" class="code-input" rows="5" spellcheck="false"></textarea>
+            <div id="wb-restraints-wrap" class="restraints-box">
+              <div class="input-row">
+                <label for="wb-restraints">Chai-1 restraints CSV</label>
+              </div>
+              <textarea id="wb-restraints" class="code-input" rows="2" spellcheck="false"></textarea>
+            </div>
+            <div class="verdict-row">
+              <span id="wb-verdict" class="status-pill">Checking...</span>
+              <span style="font-size:0.8rem;color:var(--ink-muted)">Runs locally in browser (zero backend)</span>
+            </div>
+            <ul id="wb-findings" class="findings-list"></ul>
+            <div id="wb-compile-box" class="compile-tabs" hidden>
+              <div class="input-row">
+                <span>Cross-engine compiler output</span>
+              </div>
+              <div id="wb-compile-tabs" class="tab-row" role="tablist">
+                <button type="button" class="tab-btn" data-engine="boltz2" role="tab" aria-selected="true">Boltz-2 YAML</button>
+                <button type="button" class="tab-btn" data-engine="af3" role="tab" aria-selected="false">AlphaFold 3 JSON</button>
+                <button type="button" class="tab-btn" data-engine="chai1" role="tab" aria-selected="false">Chai-1 FASTA+CSV</button>
+                <button type="button" class="tab-btn" data-engine="protenix" role="tab" aria-selected="false">Protenix JSON</button>
+              </div>
+              <pre id="wb-compile-out" class="code-out"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="eval-v3">
+      <div class="wrap" id="eval-explorer">
+        <div class="section-head">
+          <div>
+            <h2>proteinground Eval v3: domain tools vs. raw APIs vs. memory</h2>
+            <p class="section-sub">
+              Sixty preregistered structural biology questions (45 answerable, 15 planted traps), run unprimed across Claude Opus 5.5 and Claude Haiku 5.5. Switch models to inspect family-by-family accuracy and verbatim episode transcripts.
+            </p>
+          </div>
+          <div id="model-switch" class="model-switch" role="group" aria-label="Select evaluated model"></div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Arm (unprimed)</th>
+                <th class="num">Answerable (45)</th>
+                <th class="num">Traps caught (15)</th>
+                <th class="num">False alarms</th>
+                <th class="num">Grounded</th>
+                <th class="num">Tool calls / q</th>
+                <th class="num">Latency</th>
+                <th class="num">Total cost (60 q)</th>
+              </tr>
+            </thead>
+            <tbody id="eval-summary-body"></tbody>
+          </table>
+        </div>
+        <p id="eval-compare-note" style="margin:0 0 1.5rem;font-size:0.9rem;color:var(--ink-muted)"></p>
+
+        <h3 style="margin:0 0 0.85rem;font-size:1.05rem;">Accuracy by structural family and planted trap</h3>
+        <div id="eval-family-grid" class="family-grid"></div>
+
+        <h3 style="margin:0 0 0.85rem;font-size:1.05rem;">Verbatim episode diff across all three arms</h3>
+        <div class="transcript-box">
+          <div id="tx-tabs" class="transcript-tabs" role="tablist"></div>
+          <div id="tx-question" class="transcript-q"></div>
+          <div id="tx-grid" class="transcript-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="stack">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Open-source verification stack &amp; upstream correctness PRs</h2>
+            <p class="section-sub">
+              Deterministic tools built around public structural databases and frontier co-folding engines, alongside five surgical upstream bugfixes reproduced with failing unit tests.
+            </p>
+          </div>
+        </div>
+
+        <div class="ledger">
+          <div class="ledger-item">
+            <div class="ledger-key">
+              <h3>proteinground v0.3.0</h3>
+              <div class="ledger-meta">MCP server &amp; preregistered eval suite (PyPI / GitHub, 215 tests)</div>
+            </div>
+            <div class="ledger-body">
+              <p>Read-only MCP server over UniProtKB, RCSB PDB, and AlphaFold DB returning every fact as <code>Cited[T]</code>. Handles live RCSB ligand search, batch SIFTS residue translation, biological assemblies vs. ASU warnings, branched glycans, modified residues (<code>TPO</code>/<code>SEP</code>/<code>PTR</code>), DNA/RNA guards, and server-side inter-domain PAE.</p>
+              <div class="ledger-links">
+                <a href="https://github.com/shnksi/protein-ground">Repository</a>
+                <a href="https://github.com/shnksi/protein-ground/blob/main/evals/v3/results/2026-12-03-opus-haiku/RESULTS.md">Eval v3 results</a>
+                <a href="./articles/structural-biology-traps.html">Technical write-up</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div class="ledger-key">
+              <h3>foldground v0.1.0</h3>
+              <div class="ledger-meta">Cross-engine pre-flight compiler, 3D auditor &amp; MCP server (RDKit + gemmi)</div>
+            </div>
+            <div class="ledger-body">
+              <p>Validates and compiles AlphaFold 3 JSON, Boltz-2 YAML, Chai-1 FASTA + restraints CSV, and Protenix JSON through one typed <code>ComplexSpec</code>. Audits predicted mmCIF/PDB coordinates for <code>_struct_conn</code>-aware steric clashes, peptide breaks, RDKit ligand geometry, 3D restraint satisfaction, confidence ranking honesty, inter-domain PAE, and dropped-restraint logs. Verified against real PDB structures <code>6OIM</code> (covalent KRAS G12C + sotorasib) and <code>1ATP</code> (PKA <code>TPO197</code>/<code>SEP338</code> + PKI).</p>
+              <div class="ledger-links">
+                <a href="#workbench">Try client-side verifier</a>
+                <a href="./articles/silent-failures-cofolding.html">Silent failure write-up</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div class="ledger-key">
+              <h3>chai-ground</h3>
+              <div class="ledger-meta">Chai-1 pre-flight validator &amp; prediction auditor</div>
+            </div>
+            <div class="ledger-body">
+              <p>Dedicated validation harness for <code>chaidiscovery/chai-lab</code> catching sequential chain-ID restraint drops, author-vs-FASTA numbering mismatches, SMILES failures, and <code>scores.model_idx_*.npz</code> ranking traps.</p>
+              <div class="ledger-links">
+                <a href="https://github.com/shnksi/chai-ground">Repository</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div class="ledger-key">
+              <h3>5 verified upstream bio-AI PRs</h3>
+              <div class="ledger-meta">chaidiscovery/chai-lab, jwohlwend/boltz, bytedance/Protenix, rcsb/rcsb-mcp</div>
+            </div>
+            <div class="ledger-body">
+              <p><strong>1. bytedance/Protenix (ion MSA &amp; templates):</strong> Missing <code>"ion"</code> handling in inference featurizers resolves unmapped chain IDs to <code>-1</code>, silently overwriting protein residues with their C-terminus when an ion precedes a protein (18/18 tests passing).</p>
+              <p><strong>2. bytedance/Protenix (AF3 clash threshold &amp; dtype):</strong> <code>calculate_clash()</code> forwards AF3 threshold to disabled <code>vdw_clash_threshold</code>, and <code>af3_clash_details</code> allocates <code>torch.bool</code> instead of <code>torch.float32</code> (9/9 tests passing).</p>
+              <p><strong>3. jwohlwend/boltz (<code>parse_mmcif</code>):</strong> Parameter <code>compute_interfaces: bool = True</code> shadows module function <code>compute_interfaces()</code>, crashing default <code>parse_mmcif()</code> / <code>parse_pdb()</code> calls with <code>TypeError</code> (2/2 tests passing).</p>
+              <p><strong>4. chaidiscovery/chai-lab (<code>is_d_polypeptide</code>):</strong> Compares <code>gemmi.Entity</code> directly to <code>gemmi.PolymerType.PeptideD</code>, returning <code>False</code> for every D-peptide.</p>
+              <p><strong>5. rcsb/rcsb-mcp (<code>seqcoord.py</code>):</strong> <code>SEQCOORD_GRAPHQL_URL</code> typo sends GraphiQL editor links to POST-only <code>/graphql</code> (HTTP 405) instead of <code>/graphiql/index.html</code> (872/872 tests passing).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ppp2r2b">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Open computational study: PPP2R2B isoform &amp; PP2A holoenzyme 3D audit</h2>
+            <p class="section-sub">
+              A fully reproducible, offline-cached structural audit across all 7 UniProtKB isoforms of human <em>PPP2R2B</em> (<code>Q00005</code>), 4 experimental PP2A-B55 holoenzymes (<code>3DW8</code>, <code>8SO0</code>, <code>9C6B</code>, <code>9MZW</code>), AlphaFold DB v6 pLDDT/PAE, gnomAD v4 constraint, and ClinVar.
+            </p>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Empirical finding</th>
+                <th>Measured evidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Zero experimental PDB structures of human PPP2R2B</strong></td>
+                <td>0 RCSB hits for <code>Q00005</code>, <code>Q9Y2T4</code>, <code>Q66LE6</code> (and 0 sequence hits at &ge;90% identity). All 10 B55 structures contain human paralog <code>PPP2R2A</code> (<code>P63151</code>, 89.29% 420-aa WD40-core identity, gapless offset &minus;4).</td>
+              </tr>
+              <tr>
+                <td><strong>Zero N-terminal exon contacts with PP2A-A, C, substrate, or inhibitor</strong></td>
+                <td>Across <code>3DW8</code>, <code>8SO0</code>, <code>9C6B</code>, and <code>9MZW</code> (&lt;4.5 &Aring; heavy atoms), 0 alternatively spliced N-term residues contact PP2A-A (&ge;24.8 &Aring;), PP2A-C (&ge;21.2 &Aring;), or <code>p107</code> (&ge;15.2 &Aring;). Meanwhile <code>p107</code>/<code>FAM122A</code> pockets are <strong>28/28 (100.0%) conserved</strong> between B55&alpha; and B55&beta;.</td>
+              </tr>
+              <tr>
+                <td><strong>Intramolecular Blade-7 Velcro dichotomy in AlphaFold v6</strong></td>
+                <td>Only <code>Q00005-3</code> retains <code>WCFSQVKG</code> (0.69 &Aring; C&alpha; RMSD to <code>9C6B 12&ndash;19</code>, N-term pLDDT 67.95, inter-PAE 13.67 &Aring;). Canonical <code>Q00005-1</code> and variant-2 family <code>Q00005-5</code> (+66 aa upstream, <code>NM_181674.3</code>) have disordered, unanchored tails (pLDDT 40.6, inter-PAE 23.2&ndash;23.4 &Aring;) fused to a 93+ pLDDT WD40 core.</td>
+              </tr>
+              <tr>
+                <td><strong>Purifying selection vs. ClinVar pathogenicity gap</strong></td>
+                <td>gnomAD v4 shows strong constraint (<code>pLI = 1.000</code>, <code>LOEUF = 0.228</code>, <code>mis_z = 3.70</code>), yet all 138 ClinVar <code>PPP2R2B</code> records hold <strong>0</strong> single-gene Pathogenic/LP coding variants (12 Pathogenic entries are multi-megabase chr5 CNVs; 71 are VUS).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="figure-grid">
+          <figure class="figure-frame">
+            <img src="./assets/ppp2r2b/fig1_isoform_architecture_alphafold.png" alt="PPP2R2B 7-isoform architecture, AlphaFold v6 pLDDT confidence cliff, and domain-pair PAE matrices" />
+            <figcaption><strong>Figure 1.</strong> Exact 420-aa invariant WD40 core across all 7 <code>Q00005</code> isoforms, AlphaFold v6 pLDDT cliff at the <code>ADIIST</code> exon boundary, and inter-region PAE contrast between Velcro-bearing <code>Q00005-3</code> (13.7 &Aring;) and variant-2 family <code>Q00005-5</code> (23.4 &Aring;).</figcaption>
+          </figure>
+          <figure class="figure-frame">
+            <img src="./assets/ppp2r2b/fig2_holoenzyme_interface_conservation.png" alt="Experimental 3D PP2A-B55 holoenzyme contact footprints, paralog conservation gradient, and N-terminal 3D separation" />
+            <figcaption><strong>Figure 2.</strong> Experimental <code>gemmi</code> heavy-atom contacts across <code>3DW8</code>, <code>8SO0</code>, <code>9C6B</code>, and <code>9MZW</code> (showing X-ray C-tail omission vs. Cryo-EM), 100% substrate/inhibitor pocket conservation vs. 11.1% N-term identity, and &ge;15.2 &Aring; 3D separation of the N-terminus from all PP2A partners.</figcaption>
+          </figure>
+          <figure class="figure-frame">
+            <img src="./assets/ppp2r2b/fig3_genetic_constraint_clinvar.png" alt="gnomAD v4 purifying selection constraint and ClinVar structural mapping across PPP2R2B" />
+            <figcaption><strong>Figure 3.</strong> gnomAD v4 purifying selection (<code>LOEUF = 0.228</code> vs. neutral synonymous <code>o/e = 1.04</code>), ClinVar classification audit (0 single-gene coding Pathogenic/LP), and structural mapping of 85 <code>NM_181675</code> coding variants onto PP2A interfaces.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="writing">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Empirical writing</h2>
+            <p class="section-sub">Technical notes grounded in episode transcripts, reproduced upstream patches, and offline structural benchmarks.</p>
+          </div>
+        </div>
+        <div class="ledger">
+          <div class="ledger-item">
+            <div class="ledger-key">
+              <div class="ledger-meta">3 December 2026</div>
+            </div>
+            <div class="ledger-body">
+              <h3 style="margin:0 0 0.35rem;font-family:var(--serif);font-size:1.35rem;font-weight:500;">
+                <a href="./articles/structural-biology-traps.html">Why raw API wrappers fail on structural biology (and how a $0.04 Haiku beat a $2.99 Opus)</a>
+              </h3>
+              <p style="color:var(--ink-muted)">Full analysis of proteinground Eval v3 across 360 unprimed episodes, including PAE JSON truncation, ASU-vs-assembly traps, unmodelled BRAF V600E coordinates, and author-numbering confusion on DNA chains.</p>
+            </div>
+          </div>
+          <div class="ledger-item">
+            <div class="ledger-key">
+              <div class="ledger-meta">3 December 2026</div>
+            </div>
+            <div class="ledger-body">
+              <h3 style="margin:0 0 0.35rem;font-family:var(--serif);font-size:1.35rem;font-weight:500;">
+                <a href="./articles/silent-failures-cofolding.html">Silent failures in AI structure prediction (and the bugs hiding inside four frontier codebases)</a>
+              </h3>
+              <p style="color:var(--ink-muted)">Five reproduced bugs in Protenix, Boltz, Chai-1, and RCSB MCP — plus how foldground prevents silent chemistry, restraint, and 3D coordinate failures before and after GPU runs.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>bioground — Built by Shashank Singhal. MIT-licensed open tooling.</span>
+      <span><a href="https://shnksi.com">shnksi.com</a> &middot; <a href="https://github.com/shnksi/protein-ground">protein-ground</a> &middot; <a href="https://github.com/shnksi/chai-ground">chai-ground</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

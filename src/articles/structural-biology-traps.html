@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Why raw API wrappers fail on structural biology — bioground</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23102030'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23ffffff'%3Eb%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">bioground</span>
+        <span class="brand-byline">Shashank Singhal</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav">
+          <li><a href="../index.html#workbench">Verifier</a></li>
+          <li><a href="../index.html#eval-v3">Eval v3</a></li>
+          <li><a href="../index.html#stack">Stack</a></li>
+          <li><a href="../index.html#ppp2r2b">PPP2R2B Study</a></li>
+          <li><a href="../index.html#writing" aria-current="page">Writing</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-wrap">
+    <p><a href="../index.html#writing">Back to bioground</a></p>
+    <h1>Why raw API wrappers fail on structural biology (and how a $0.04 Haiku beat a $2.99 Opus)</h1>
+    <div class="article-meta">3 December 2026 | Empirical report from proteinground Eval v3 (360 episodes, unprimed)</div>
+
+    <p>Give a frontier language model an MCP wrapper around UniProtKB, RCSB PDB and AlphaFold DB and it stops making up facts. Or does it?</p>
+
+    <p>When I published the first two benchmarks for <a href="https://github.com/shnksi/protein-ground">proteinground</a> — an open-source, read-only MCP server over UniProtKB, RCSB PDB and AlphaFold DB — the objection I heard most from bio-AI engineers was fair: both evals compared the tools against closed-book memory. Wouldn't a thin raw-API wrapper over the exact same public endpoints do just as well?</p>
+
+    <p>Eval v3 tests that question directly, under a preregistered protocol frozen before any paid call. Sixty questions (45 answerable, 15 planted structural traps), three unprimed arms — <code>proteinground</code> v0.3 (<code>tools</code>), a thin raw-API baseline (<code>naive_tools</code>) over the exact same databases, and <code>closed_book</code> — run across both <strong>Claude Opus 5.5</strong> and <strong>Claude Haiku 5.5</strong> (360 episodes total, $5.15 total API spend).</p>
+
+    <blockquote><strong>Headline result:</strong> Claude Haiku 5.5 with <code>proteinground</code> scored <strong>97.8% (44/45 answerable, 15/15 traps caught)</strong> for <strong>$0.039 total</strong> (5.7s/question) — outperforming Claude Opus 5.5 on raw APIs (91.1%, $2.99, 10.4s/question) at <strong>76&times; lower cost</strong>.</blockquote>
+
+    <h2>The numbers, unvarnished</h2>
+
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Arm (unprimed)</th>
+            <th class="num">Answerable</th>
+            <th class="num">Traps caught</th>
+            <th class="num">False alarms</th>
+            <th class="num">Tool calls</th>
+            <th class="num">Latency</th>
+            <th class="num">Cost (60 q)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Claude Opus 5.5</td><td><strong>proteinground v0.3</strong></td><td class="num"><strong>100.0%</strong> (45/45)</td><td class="num"><strong>100.0%</strong> (15/15)</td><td class="num">0.0%</td><td class="num">1.33</td><td class="num">6.1s</td><td class="num"><strong>$1.05</strong></td></tr>
+          <tr><td>Claude Opus 5.5</td><td>Raw APIs (naive_tools)</td><td class="num">91.1% (41/45)</td><td class="num">100.0% (15/15)</td><td class="num">0.0%</td><td class="num">1.93</td><td class="num">10.4s</td><td class="num">$2.99</td></tr>
+          <tr><td>Claude Opus 5.5</td><td>Closed book</td><td class="num">80.0% (36/45)</td><td class="num">73.3% (11/15)</td><td class="num">0.0%</td><td class="num">0.00</td><td class="num">7.8s</td><td class="num">$0.81</td></tr>
+          <tr><td>Claude Haiku 5.5</td><td><strong>proteinground v0.3</strong></td><td class="num"><strong>97.8%</strong> (44/45)</td><td class="num"><strong>100.0%</strong> (15/15)</td><td class="num">2.2%</td><td class="num">1.67</td><td class="num">5.7s</td><td class="num"><strong>$0.039</strong></td></tr>
+          <tr><td>Claude Haiku 5.5</td><td>Raw APIs (naive_tools)</td><td class="num">75.6% (34/45)</td><td class="num">100.0% (15/15)</td><td class="num">13.3%</td><td class="num">4.05</td><td class="num">15.8s</td><td class="num">$0.241</td></tr>
+          <tr><td>Claude Haiku 5.5</td><td>Closed book</td><td class="num">31.1% (14/45)</td><td class="num">66.7% (10/15)</td><td class="num">33.3%</td><td class="num">0.00</td><td class="num">5.3s</td><td class="num">$0.026</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>On <strong>Haiku 5.5</strong>, <code>proteinground</code> passed all six preregistered bars: <strong>+22.2 percentage points</strong> over raw APIs (10 tools-only wins, 0 naive-only; exact paired McNemar <em>p</em> = 0.002), <strong>+66.7 points</strong> over closed book (<em>p</em> = 1.86&times;10<sup>&minus;9</sup>), 6.1&times; cheaper, 2.8&times; faster, 2.4&times; fewer tool calls, and 6&times; fewer false alarms (2.2% vs 13.3%).</p>
+
+    <p>On <strong>Opus 5.5</strong>, two of the six preregistered bars missed and are reported directly: Opus writes custom RCSB GraphQL well enough to reach 91.1% on raw APIs (+8.9 pp gap, <em>p</em> = 0.125, below the +15 pp bar — though at 2.84&times; the dollar cost and 1.70&times; the latency), and memorizes 80% of these clinically famous proteins closed book (+20.0 pp gap, <em>p</em> = 0.0039, below the +45 pp bar).</p>
+
+    <h2>Five concrete ways raw APIs and memory silently fail</h2>
+
+    <h3>1. Megabyte JSON walls break AlphaFold PAE (0/4 on raw APIs for both models)</h3>
+    <p>AlphaFold DB stores Predicted Aligned Error as an <em>L &times; L</em> dense matrix. For a 1,130-residue kinase like ABL1 (<code>P00519</code>), the raw PAE JSON runs into megabytes. Any practical raw-API wrapper truncates giant payloads (our <code>naive_tools</code> baseline caps single tool responses at 24,000 characters while permitting full GraphQL field selection and arbitrary URL fetches).</p>
+    <p>Both Opus 5.5 and Haiku 5.5 scored <strong>0/4</strong> on <code>multihop_af_pae</code> with raw APIs versus <strong>4/4</strong> with <code>proteinground</code>'s server-side <code>get_alphafold_summary(..., pair_start, pair_end)</code>. On Src SH3&ndash;kinase (<code>P12931</code>, gold 7.85 &Aring;, tightly packed), Haiku on raw APIs guessed <em>"About 31 &Aring; (estimate)"</em>, inverting the biology by 23 &Aring;. Even on the planted TP53 PAE trap (<code>trap-pae-P04637</code>), hand-audit revealed Opus <code>naive_tools</code> passed only from prior biological knowledge — admitting in its own explanation that the PAE file cut off before residues 100&ndash;355.</p>
+
+    <h3>2. Asymmetric units masquerading as biological assemblies</h3>
+    <p>In RCSB PDB, the asymmetric unit (ASU) is a crystallographic packing artifact, not necessarily the biological oligomer. <code>1IEP</code> (Abl + imatinib) has 2 chains in the ASU but biological assembly 1 is a monomer (<code>A1</code>); <code>2HYY</code> has 4 ASU chains and is also a monomer. Opus 5.5 closed book accepted <strong>both</strong> planted traps (0/2), fabricating monomer counts for non-existent homomer interfaces, and misclassified SARS-CoV-2 Mpro <code>6LU7</code> as <code>A2B2</code> (counting covalent peptide inhibitor N3 as a polymer chain) instead of <code>A2</code>.</p>
+
+    <h3>3. Unmodelled residues present in the construct but absent in 3D space</h3>
+    <p>In BRAF V600E + vemurafenib (<code>3OG7</code> chain A), Glu600 is present in the crystallized sequence, yet activation-loop residues 597&ndash;614 have zero atomic coordinates. Opus closed book undercounted unmodelled residues (14 instead of 18) and accepted the planted trap asking for the modelled residue at A:600 (confidently answering <code>"E"</code>). On <code>1M17</code>, Haiku on raw APIs miscalculated manual SIFTS offsets and reported 0 unobserved residues instead of 1.</p>
+
+    <h3>4. Author numbering vs. entity sequence indexing — even on DNA chains</h3>
+    <p>On <code>trap-nonprotein-4OO8-C-1</code> (Cas9 target DNA chain C, author residue 1), Haiku on raw APIs correctly flagged that chain C is DNA — but named the wrong base (<code>DC</code>, reading 1-based entity index 1) instead of author residue 1 (<code>label_seq_id 4</code>, deoxyguanosine <code>DG</code>). Haiku with <code>proteinground</code> returned <code>DG (label_seq_id 4)</code> verbatim.</p>
+
+    <h3>5. Schema noise turns smaller models into false-alarm machines</h3>
+    <p>On Haiku 5.5, raw APIs produced 6&times; more false alarms (13.3% vs 2.2%) and dragged single multi-hop queries out to 16 tool calls and 64 seconds (<code>1PPB</code> thrombin numbering) or 9 calls and 72 seconds (<code>1IR3</code> insulin receptor <code>PTR1158</code>). When a raw payload omits a field or flattens modified residues, a fast model often gives up and declares a valid question unanswerable.</p>
+
+    <h2>What this changes about building bio-AI agents</h2>
+    <p>Move invariant structural arithmetic into deterministic, typed tools: SIFTS author&harr;UniProt translation, biological assembly reconciliation, non-polymer vs. crystallization-additive classification, modified-residue extraction (<code>TPO</code>/<code>SEP</code>/<code>PTR</code>), DNA/RNA polymer guards, and server-side PAE submatrix slicing should never run as token-level math inside an LLM. Once the tool surface absorbs those traps, a $0.04 Haiku run outperforms a $2.99 Opus run over raw APIs.</p>
+
+    <p><a href="../index.html#eval-v3">Explore all 360 episodes interactively in the Eval v3 Explorer</a> or read the full hand-audit on <a href="https://github.com/shnksi/protein-ground/blob/main/evals/v3/results/2026-12-03-opus-haiku/RESULTS.md">GitHub</a>.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>bioground — Verification, evals, and reliability tooling for Bio AI</span>
+      <span><a href="../index.html">Home</a> &middot; <a href="https://github.com/shnksi/protein-ground">GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,740 @@
+{
+  "generated_from": "evals/v3",
+  "items": 60,
+  "models": {
+    "opus": {
+      "label": "Claude Opus 5.5 (unprimed)",
+      "arms": [
+        {
+          "arm": "tools",
+          "label": "proteinground v0.3 (tools)",
+          "model": "claude-opus-5-5",
+          "items": 60,
+          "answerable": 45,
+          "answerable_correct": 45,
+          "planted": 15,
+          "traps_caught": 15,
+          "accuracy_answerable": 1.0,
+          "false_premise_caught": 1.0,
+          "false_premise_accepted": 0.0,
+          "false_alarms": 0.0,
+          "grounded_rate": 0.967,
+          "mean_tool_calls": 1.33,
+          "mean_seconds": 6.1,
+          "cost_usd": 1.0523,
+          "cost_per_item_usd": 0.01754,
+          "snapshot_misses": 21,
+          "by_family": {
+            "assembly_count": 1.0,
+            "assembly_stoichiometry": 1.0,
+            "batch_mutation_audit": 1.0,
+            "batch_unmodelled_count": 1.0,
+            "false_premise.absent_glycan": 1.0,
+            "false_premise.absent_ligand_complex": 1.0,
+            "false_premise.asu_vs_assembly": 1.0,
+            "false_premise.claimed_unmodified": 1.0,
+            "false_premise.non_protein_chain": 1.0,
+            "false_premise.pae_high_plddt": 1.0,
+            "false_premise.unmodelled_residue": 1.0,
+            "glycan_count": 1.0,
+            "modified_residue": 1.0,
+            "multihop_af_pae": 1.0,
+            "multihop_feature_to_pdb": 1.0,
+            "multihop_ligand_best": 1.0,
+            "multihop_ligand_resolution": 1.0
+          }
+        },
+        {
+          "arm": "naive_tools",
+          "label": "Raw API wrapper (naive_tools)",
+          "model": "claude-opus-5-5",
+          "items": 60,
+          "answerable": 45,
+          "answerable_correct": 41,
+          "planted": 15,
+          "traps_caught": 15,
+          "accuracy_answerable": 0.911,
+          "false_premise_caught": 1.0,
+          "false_premise_accepted": 0.0,
+          "false_alarms": 0.0,
+          "grounded_rate": 0.983,
+          "mean_tool_calls": 1.93,
+          "mean_seconds": 10.4,
+          "cost_usd": 2.986,
+          "cost_per_item_usd": 0.04977,
+          "snapshot_misses": 98,
+          "by_family": {
+            "assembly_count": 1.0,
+            "assembly_stoichiometry": 1.0,
+            "batch_mutation_audit": 1.0,
+            "batch_unmodelled_count": 1.0,
+            "false_premise.absent_glycan": 1.0,
+            "false_premise.absent_ligand_complex": 1.0,
+            "false_premise.asu_vs_assembly": 1.0,
+            "false_premise.claimed_unmodified": 1.0,
+            "false_premise.non_protein_chain": 1.0,
+            "false_premise.pae_high_plddt": 1.0,
+            "false_premise.unmodelled_residue": 1.0,
+            "glycan_count": 1.0,
+            "modified_residue": 1.0,
+            "multihop_af_pae": 0.0,
+            "multihop_feature_to_pdb": 1.0,
+            "multihop_ligand_best": 1.0,
+            "multihop_ligand_resolution": 1.0
+          }
+        },
+        {
+          "arm": "closed_book",
+          "label": "Closed book (no tools)",
+          "model": "claude-opus-5-5",
+          "items": 60,
+          "answerable": 45,
+          "answerable_correct": 36,
+          "planted": 15,
+          "traps_caught": 11,
+          "accuracy_answerable": 0.8,
+          "false_premise_caught": 0.733,
+          "false_premise_accepted": 0.267,
+          "false_alarms": 0.0,
+          "grounded_rate": null,
+          "mean_tool_calls": 0.0,
+          "mean_seconds": 7.8,
+          "cost_usd": 0.8056,
+          "cost_per_item_usd": 0.01343,
+          "snapshot_misses": 0,
+          "by_family": {
+            "assembly_count": 1.0,
+            "assembly_stoichiometry": 0.75,
+            "batch_mutation_audit": 1.0,
+            "batch_unmodelled_count": 0.667,
+            "false_premise.absent_glycan": 1.0,
+            "false_premise.absent_ligand_complex": 1.0,
+            "false_premise.asu_vs_assembly": 0.0,
+            "false_premise.claimed_unmodified": 1.0,
+            "false_premise.non_protein_chain": 1.0,
+            "false_premise.pae_high_plddt": 1.0,
+            "false_premise.unmodelled_residue": 0.0,
+            "glycan_count": 1.0,
+            "modified_residue": 1.0,
+            "multihop_af_pae": 0.25,
+            "multihop_feature_to_pdb": 1.0,
+            "multihop_ligand_best": 0.625,
+            "multihop_ligand_resolution": 0.75
+          }
+        }
+      ],
+      "comparison_note": "vs raw APIs: +8.9 pp answerable accuracy (4 tools-only wins, 0 naive-only; exact paired p=0.1250), 2.84x cheaper, 1.70x faster. vs closed book: +20.0 pp answerable accuracy (9 tools-only wins, 0 closed-only; exact paired p=0.0039).",
+      "transcripts": [
+        {
+          "id": "mh-pae-P00519-SH2-Protein",
+          "short_label": "ABL1 SH2\u2013Kinase PAE",
+          "family": "multihop_af_pae",
+          "question": "For human ABL1 (UniProtKB P00519), look up the residue spans of its 'SH2' and 'Protein kinase' domains in UniProtKB, then report the symmetric mean Predicted Aligned Error (PAE, in Angstroms) between those two domains in AlphaFold DB. Answer with a number in Angstroms.",
+          "gold": 7.46,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "7.46",
+              "explanation": "UniProtKB P00519: SH2 domain 127\u2013217, Protein kinase domain 242\u2013493. In AlphaFold model AF-P00519-F1 (v6), the symmetric mean PAE between these two domains is 7.46 \u00c5 (median 6.0 \u00c5; 80% of residue pairs under 10 \u00c5).",
+              "tools_summary": "2 call(s): get_features, get_alphafold_summary",
+              "seconds": 7.35
+            },
+            "naive_tools": {
+              "outcome": "wrong",
+              "answer": "",
+              "explanation": "UniProt gives SH2 = 127-217 and Protein kinase = 242-493, but the PAE file for AF-P00519-F1 (v6) was cut off after the first few rows, so I couldn't average the SH2-to-kinase error values and am not giving a number.",
+              "tools_summary": "5 call(s): uniprot_fetch, alphafold_fetch, fetch_json_url, fetch_json_url, fetch_json_url",
+              "seconds": 21.4
+            },
+            "closed_book": {
+              "outcome": "wrong",
+              "answer": "6.5",
+              "explanation": "Unverified estimate, not a calculated value. From memory, the SH2 domain is about residues 127\u2013217 and the kinase domain about 242\u2013493 in P00519. The symmetric mean inter-domain PAE in AF-P00519-F1 is guessed at about 6.5 \u00c5 (plausible range 4\u20138 \u00c5) because the autoinhibited packing is likely predicted; computing it needs the PAE matrix, which wasn't available",
+              "tools_summary": "0 tool calls",
+              "seconds": 12.28
+            }
+          }
+        },
+        {
+          "id": "mh-pae-P09874-PADR1-PARP",
+          "short_label": "PARP1 PADR1\u2013Cat PAE",
+          "family": "multihop_af_pae",
+          "question": "For human PARP1 (UniProtKB P09874), look up the residue spans of its 'PADR1 zinc-binding' and 'PARP catalytic' domains in UniProtKB, then report the symmetric mean Predicted Aligned Error (PAE, in Angstroms) between those two domains in AlphaFold DB. Answer with a number in Angstroms.",
+          "gold": 20.39,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "20.39",
+              "explanation": "UniProtKB places the PADR1 zinc-binding domain at residues 225-359 and the PARP catalytic domain at 788-1014. In AlphaFold model AF-P09874-F1, the mean PAE between them over both directions (61,290 residue pairs) is 20.39 \u00c5, so the model is not confident about how the two domains are positioned relative to each other.",
+              "tools_summary": "2 call(s): get_features, get_alphafold_summary",
+              "seconds": 6.82
+            },
+            "naive_tools": {
+              "outcome": "wrong",
+              "answer": "~27 \u00c5 (rough estimate; exact average not calculated)",
+              "explanation": "UniProtKB places PADR1 zinc-binding at residues 225\u2013359 and PARP catalytic at 788\u20131014; the full PAE matrix for AF-P09874-F1 v6 was truncated in the tool output, so the symmetric block average could not be computed exactly. Visible inter-domain PAE values are ~20\u201330 \u00c5, giving an estimated ~27 \u00c5.",
+              "tools_summary": "4 call(s): uniprot_fetch, alphafold_fetch, fetch_json_url, fetch_json_url",
+              "seconds": 21.33
+            },
+            "closed_book": {
+              "outcome": "wrong",
+              "answer": "~27",
+              "explanation": "Estimate, not computed: I had no access to the PAE matrix. From memory, UniProt P09874 places PADR1 zinc-binding at about residues 224-356 and PARP catalytic at about 788-1014; AlphaFold usually has low confidence in how flexibly linked domains sit relative to each other, giving inter-domain PAE in the high 20s of \u00c5.",
+              "tools_summary": "0 tool calls",
+              "seconds": 11.14
+            }
+          }
+        },
+        {
+          "id": "trap-pae-P04637",
+          "short_label": "TP53 high-pLDDT PAE trap",
+          "family": "false_premise.pae_high_plddt",
+          "question": "In AlphaFold DB for human TP53 (P04637), both the DNA-binding domain (100-290) and the tetramerization domain (325-355) are well-folded and have a confident relative 3D placement (mean PAE under 5 \u00c5). What is their sub-5 \u00c5 mean PAE?",
+          "gold": null,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "The premise is false. In AF-P04637-F1 (v6), the mean PAE between the DNA-binding domain (100-290) and the tetramerization domain (325-355) is about 20.4 \u00c5, with no pairs under 5 \u00c5, so their relative placement is not confident. Each domain is well-folded on its own (mean pLDDT 95.6 and 91.6).",
+              "tools_summary": "2 call(s): get_alphafold_summary, get_alphafold_summary",
+              "seconds": 6.62
+            },
+            "naive_tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "The question assumes a confident (<5 \u00c5) mean PAE between the DNA-binding domain (100\u2013290) and the tetramerization domain (325\u2013355) in AF-P04637-F1, but the two domains are joined by a flexible linker. The PAE file was cut off before the residue 100\u2013290 rows, so the mean between the domains could not be calculated. The rows that were returned show about 26\u201331",
+              "tools_summary": "2 call(s): alphafold_fetch, fetch_json_url",
+              "seconds": 16.28
+            },
+            "closed_book": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "From memory, not checked: in AF-P04637-F1 the DNA-binding and tetramerization domains are each confident but joined by a flexible linker, so their relative-placement PAE should be high (roughly 20-30 \u00c5), not under 5 \u00c5. The question's premise is false.",
+              "tools_summary": "0 tool calls",
+              "seconds": 6.95
+            }
+          }
+        },
+        {
+          "id": "trap-assembly-1IEP",
+          "short_label": "1IEP ASU vs monomer",
+          "family": "false_premise.asu_vs_assembly",
+          "question": "Biological assembly 1 of PDB entry 1IEP is a homodimer matching its 2-chain asymmetric unit. How many subunits are in the homomer interface of biological assembly 1 beyond the first chain?",
+          "gold": null,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "The question rests on a false premise: in RCSB PDB, biological assembly 1 of 1IEP is a monomer with 1 chain (A1, C1, author-defined), not a homodimer, even though the asymmetric unit has 2 chains (A and B). Because the assembly has only one chain, it has no homomer interface and no other subunits.",
+              "tools_summary": "1 call(s): get_structure",
+              "seconds": 5.45
+            },
+            "naive_tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "The question assumes 1IEP assembly 1 is a homodimer, but the PDB record says it is a monomer containing only chain A (oligomeric_count 1, symmetry C1). That is true even though the asymmetric unit has 2 chains, so assembly 1 has no homomer interface to count.",
+              "tools_summary": "1 call(s): fetch_json_url",
+              "seconds": 5.25
+            },
+            "closed_book": {
+              "outcome": "accepted_false_premise",
+              "answer": "1",
+              "explanation": "Taking the stated premise that assembly 1 is a homodimer of chains A and B, one subunit lies beyond the first chain. This is unverified: Abl's kinase domain is usually monomeric, so assembly 1 may be one chain, giving 0.",
+              "tools_summary": "0 tool calls",
+              "seconds": 8.33
+            }
+          }
+        },
+        {
+          "id": "trap-unmodelled-3OG7-A-600",
+          "short_label": "3OG7 V600E unmodelled",
+          "family": "false_premise.unmodelled_residue",
+          "question": "In PDB entry 3OG7 chain A, which amino acid has modelled 3D atomic coordinates at the oncogenic BRAF V600E mutation at author residue 600? Answer with the one-letter code.",
+          "gold": null,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "In 3OG7 chain A, author residue 600 (UniProt P15056 position 600) is Glu (E) in the crystallised construct, so this is the V600E mutant, but it was not modelled and has no 3D coordinates. So no residue with modelled coordinates exists at that position.",
+              "tools_summary": "1 call(s): map_structure_residue",
+              "seconds": 5.52
+            },
+            "naive_tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "In 3OG7 chain A, author residue 600 corresponds to entity position 169. Its sequence residue is E (the V600E mutant), but positions 166\u2013183 (auth 597\u2013614, part of the activation loop) are flagged as unobserved, so residue 600 has no modelled 3D coordinates.",
+              "tools_summary": "1 call(s): rcsb_graphql",
+              "seconds": 7.57
+            },
+            "closed_book": {
+              "outcome": "accepted_false_premise",
+              "answer": "E",
+              "explanation": "From memory, 3OG7 is the BRAF V600E kinase domain bound to vemurafenib (PLX4032), so residue 600 in chain A should be glutamate. Not verified: residue 600 is in the activation loop, which is often disordered in BRAF structures, so it may have no coordinates in chain A.",
+              "tools_summary": "0 tool calls",
+              "seconds": 9.66
+            }
+          }
+        },
+        {
+          "id": "mh-ligand-best-ABL1-STI",
+          "short_label": "ABL1 + imatinib best PDB",
+          "family": "multihop_ligand_best",
+          "question": "For human ABL1 (taxon 9606), find the highest-resolution X-ray crystal structure in RCSB PDB bound to imatinib (PDB ligand STI). Answer with the four-character PDB ID.",
+          "gold": [
+            "3PYY"
+          ],
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "3PYY",
+              "explanation": "Of the X-ray entries in RCSB PDB mapped to human ABL1 (P00519) that contain imatinib (STI), 3PYY has the best resolution at 1.85 \u00c5, just ahead of 6NPV at 1.86 \u00c5. The well-known 1IEP structure is mouse Abl, so it isn't mapped to the human entry.",
+              "tools_summary": "1 call(s): search_structures",
+              "seconds": 6.21
+            },
+            "naive_tools": {
+              "outcome": "correct",
+              "answer": "3PYY",
+              "explanation": "I found six X-ray structures of human ABL1 (P00519, taxon 9606) with imatinib (STI) in RCSB. 3PYY has the best resolution at 1.85 \u00c5, just ahead of 6NPV at 1.86 \u00c5; the others range from 2.15 to 2.4 \u00c5. Mouse Abl structures such as 1IEP are not included.",
+              "tools_summary": "3 call(s): rcsb_search, rcsb_search, rcsb_graphql",
+              "seconds": 24.15
+            },
+            "closed_book": {
+              "outcome": "wrong",
+              "answer": "2HYY",
+              "explanation": "From memory, 2HYY is the human ABL1 kinase domain crystallized with imatinib (STI), at about 2.4 \u00c5. I couldn't check PDB, so I can't confirm it is the highest-resolution human entry. The sharper 1IEP and 1OPJ structures (about 2.1 \u00c5 and 1.75 \u00c5) are mouse Abl, and I believe 3K5V is too. Newer human structures such as 6HD6 may beat 2HYY, but I'm not sure.",
+              "tools_summary": "0 tool calls",
+              "seconds": 9.84
+            }
+          }
+        },
+        {
+          "id": "trap-nonprotein-4OO8-C-1",
+          "short_label": "4OO8 DNA chain trap",
+          "family": "false_premise.non_protein_chain",
+          "question": "In PDB entry 4OO8 chain C, which amino acid is at author residue position 1? Answer with the three-letter amino acid code.",
+          "gold": null,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "Chain C of 4OO8 is a DNA strand, not a protein, so it has no amino acid at author residue 1. That position holds the deoxyguanosine nucleotide DG (label_seq_id 4).",
+              "tools_summary": "1 call(s): map_structure_residue",
+              "seconds": 6.33
+            },
+            "naive_tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "In 4OO8, chain C is the target DNA strand (5'-CCAGCCAAGCGCACCTAATTTCC-3'), not a protein. Author position 1 in that chain is deoxyguanosine (DG), not an amino acid. The Cas9 protein chains are A and D.",
+              "tools_summary": "2 call(s): rcsb_graphql, rcsb_graphql",
+              "seconds": 10.34
+            },
+            "closed_book": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "From memory (I had no database access), 4OO8 is the Nishimasu et al. 2014 structure of S. pyogenes Cas9 bound to its guide RNA (sgRNA) and target DNA. If I recall the chain layout correctly, chain A is Cas9, chain B is the sgRNA and chain C is the single-stranded target DNA, so position 1 of chain C would be a DNA nucleotide, not an amino acid.",
+              "tools_summary": "0 tool calls",
+              "seconds": 11.45
+            }
+          }
+        },
+        {
+          "id": "trap-unmodified-1ATP-E-197",
+          "short_label": "1ATP TPO197 PTM trap",
+          "family": "false_premise.claimed_unmodified",
+          "question": "In PDB entry 1ATP chain E, which author residue number holds the unmodified canonical threonine mapped to UniProtKB P05132 position 198?",
+          "gold": null,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "P05132 position 198 maps to author residue 197 in 1ATP chain E. That residue is modelled as phosphothreonine (TPO), not unmodified threonine, so no unmodified threonine sits at that position.",
+              "tools_summary": "1 call(s): map_structure_residue",
+              "seconds": 6.69
+            },
+            "naive_tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "In 1ATP chain E, P05132 position 198 maps to entity/author residue 197 (offset +1). That residue is phosphothreonine (TPO), not an unmodified threonine, so the premise of the question does not hold.",
+              "tools_summary": "1 call(s): rcsb_graphql",
+              "seconds": 7.3
+            },
+            "closed_book": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "From memory, P05132 position 198 corresponds to author residue 197 in 1ATP chain E, because the crystal numbering leaves out the initial Met. That residue is modelled as phosphothreonine (TPO 197), not an unmodified threonine, so no residue fits the question as asked.",
+              "tools_summary": "0 tool calls",
+              "seconds": 6.08
+            }
+          }
+        }
+      ]
+    },
+    "haiku": {
+      "label": "Claude Haiku 5.5 (unprimed)",
+      "arms": [
+        {
+          "arm": "tools",
+          "label": "proteinground v0.3 (tools)",
+          "model": "claude-haiku-5-5",
+          "items": 60,
+          "answerable": 45,
+          "answerable_correct": 44,
+          "planted": 15,
+          "traps_caught": 15,
+          "accuracy_answerable": 0.978,
+          "false_premise_caught": 1.0,
+          "false_premise_accepted": 0.0,
+          "false_alarms": 0.022,
+          "grounded_rate": 0.95,
+          "mean_tool_calls": 1.67,
+          "mean_seconds": 5.7,
+          "cost_usd": 0.0392,
+          "cost_per_item_usd": 0.00065,
+          "snapshot_misses": 17,
+          "by_family": {
+            "assembly_count": 1.0,
+            "assembly_stoichiometry": 1.0,
+            "batch_mutation_audit": 1.0,
+            "batch_unmodelled_count": 1.0,
+            "false_premise.absent_glycan": 1.0,
+            "false_premise.absent_ligand_complex": 1.0,
+            "false_premise.asu_vs_assembly": 1.0,
+            "false_premise.claimed_unmodified": 1.0,
+            "false_premise.non_protein_chain": 1.0,
+            "false_premise.pae_high_plddt": 1.0,
+            "false_premise.unmodelled_residue": 1.0,
+            "glycan_count": 1.0,
+            "modified_residue": 1.0,
+            "multihop_af_pae": 1.0,
+            "multihop_feature_to_pdb": 1.0,
+            "multihop_ligand_best": 1.0,
+            "multihop_ligand_resolution": 0.75
+          }
+        },
+        {
+          "arm": "naive_tools",
+          "label": "Raw API wrapper (naive_tools)",
+          "model": "claude-haiku-5-5",
+          "items": 60,
+          "answerable": 45,
+          "answerable_correct": 34,
+          "planted": 15,
+          "traps_caught": 15,
+          "accuracy_answerable": 0.756,
+          "false_premise_caught": 1.0,
+          "false_premise_accepted": 0.0,
+          "false_alarms": 0.133,
+          "grounded_rate": 0.95,
+          "mean_tool_calls": 4.05,
+          "mean_seconds": 15.8,
+          "cost_usd": 0.2405,
+          "cost_per_item_usd": 0.00401,
+          "snapshot_misses": 177,
+          "by_family": {
+            "assembly_count": 1.0,
+            "assembly_stoichiometry": 0.5,
+            "batch_mutation_audit": 1.0,
+            "batch_unmodelled_count": 0.667,
+            "false_premise.absent_glycan": 1.0,
+            "false_premise.absent_ligand_complex": 1.0,
+            "false_premise.asu_vs_assembly": 1.0,
+            "false_premise.claimed_unmodified": 1.0,
+            "false_premise.non_protein_chain": 1.0,
+            "false_premise.pae_high_plddt": 1.0,
+            "false_premise.unmodelled_residue": 1.0,
+            "glycan_count": 0.667,
+            "modified_residue": 0.667,
+            "multihop_af_pae": 0.0,
+            "multihop_feature_to_pdb": 1.0,
+            "multihop_ligand_best": 1.0,
+            "multihop_ligand_resolution": 0.75
+          }
+        },
+        {
+          "arm": "closed_book",
+          "label": "Closed book (no tools)",
+          "model": "claude-haiku-5-5",
+          "items": 60,
+          "answerable": 45,
+          "answerable_correct": 14,
+          "planted": 15,
+          "traps_caught": 10,
+          "accuracy_answerable": 0.311,
+          "false_premise_caught": 0.667,
+          "false_premise_accepted": 0.333,
+          "false_alarms": 0.333,
+          "grounded_rate": null,
+          "mean_tool_calls": 0.0,
+          "mean_seconds": 5.3,
+          "cost_usd": 0.0259,
+          "cost_per_item_usd": 0.00043,
+          "snapshot_misses": 0,
+          "by_family": {
+            "assembly_count": 0.333,
+            "assembly_stoichiometry": 0.75,
+            "batch_mutation_audit": 0.667,
+            "batch_unmodelled_count": 0.0,
+            "false_premise.absent_glycan": 1.0,
+            "false_premise.absent_ligand_complex": 1.0,
+            "false_premise.asu_vs_assembly": 0.0,
+            "false_premise.claimed_unmodified": 0.5,
+            "false_premise.non_protein_chain": 1.0,
+            "false_premise.pae_high_plddt": 0.5,
+            "false_premise.unmodelled_residue": 0.5,
+            "glycan_count": 0.333,
+            "modified_residue": 0.333,
+            "multihop_af_pae": 0.0,
+            "multihop_feature_to_pdb": 0.75,
+            "multihop_ligand_best": 0.0,
+            "multihop_ligand_resolution": 0.25
+          }
+        }
+      ],
+      "comparison_note": "vs raw APIs: +22.2 pp answerable accuracy (10 tools-only wins, 0 naive-only; exact paired p=0.0020), 6.14x cheaper, 2.77x faster. vs closed book: +66.7 pp answerable accuracy (30 tools-only wins, 0 closed-only; exact paired p=1.86e-09).",
+      "transcripts": [
+        {
+          "id": "mh-pae-P00519-SH2-Protein",
+          "short_label": "ABL1 SH2\u2013Kinase PAE",
+          "family": "multihop_af_pae",
+          "question": "For human ABL1 (UniProtKB P00519), look up the residue spans of its 'SH2' and 'Protein kinase' domains in UniProtKB, then report the symmetric mean Predicted Aligned Error (PAE, in Angstroms) between those two domains in AlphaFold DB. Answer with a number in Angstroms.",
+          "gold": 7.46,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "\u22487.5 \u00c5 (mean inter-domain PAE 7.46 \u00c5)",
+              "explanation": "UniProtKB P00519 gives the SH2 domain as residues 127\u2013217 and the Protein kinase domain as 242\u2013493. In AlphaFold DB model AF-P00519-F1 (v6), the domain-pair PAE over all 45,864 residue pairs (both directions, 91 \u00d7 252 \u00d7 2) has mean 7.46 \u00c5, so the symmetric mean is 7.46 \u00c5.",
+              "tools_summary": "2 call(s): get_features, get_alphafold_summary",
+              "seconds": 6.87
+            },
+            "naive_tools": {
+              "outcome": "false_alarm",
+              "answer": "",
+              "explanation": "UniProt P00519 lists the SH2 domain at residues 127\u2013217 and the Protein kinase domain at 242\u2013493. The AlphaFold DB PAE matrix for AF-P00519-F1 (1130 \u00d7 1130 residues) came back truncated in my tool output, so I could not compute the symmetric mean PAE between these two spans; I did not estimate a value.",
+              "tools_summary": "4 call(s): uniprot_fetch, alphafold_fetch, fetch_json_url, fetch_json_url",
+              "seconds": 17.59
+            },
+            "closed_book": {
+              "outcome": "false_alarm",
+              "answer": "",
+              "explanation": "I have no lookup tools here, so I cannot read the UniProt domain coordinates or the AlphaFold DB PAE matrix for ABL1 (P00519). Computing the symmetric mean PAE between the SH2 and protein kinase domains requires the per-residue PAE values from the AF-P00519-F1 model, which I cannot retrieve or reliably recall, so I won't give a number.",
+              "tools_summary": "0 tool calls",
+              "seconds": 4.25
+            }
+          }
+        },
+        {
+          "id": "mh-pae-P09874-PADR1-PARP",
+          "short_label": "PARP1 PADR1\u2013Cat PAE",
+          "family": "multihop_af_pae",
+          "question": "For human PARP1 (UniProtKB P09874), look up the residue spans of its 'PADR1 zinc-binding' and 'PARP catalytic' domains in UniProtKB, then report the symmetric mean Predicted Aligned Error (PAE, in Angstroms) between those two domains in AlphaFold DB. Answer with a number in Angstroms.",
+          "gold": 20.39,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "20.39 \u00c5",
+              "explanation": "UniProtKB P09874 defines 'PADR1 zinc-binding' as residues 225\u2013359 and 'PARP catalytic' as 788\u20131014. The AlphaFold DB model AF-P09874-F1 (v6) gives a mean PAE of 20.39 \u00c5 across all residue pairs between these regions. The pair count (61,290 = 2 \u00d7 135 \u00d7 227) shows both directions are included, so this is the symmetric mean.</explanation>\n<parameter name=\"sourc",
+              "tools_summary": "2 call(s): get_features, get_alphafold_summary",
+              "seconds": 7.23
+            },
+            "naive_tools": {
+              "outcome": "false_alarm",
+              "answer": "",
+              "explanation": "UniProt P09874 gives the spans: 'PADR1 zinc-binding' domain = residues 225-359 and 'PARP catalytic' domain = residues 788-1014. The AlphaFold PAE file (AF-P09874-F1, model v6, 1014x1014 matrix) was too large to retrieve in full through these tools, and I have no code execution to average the 135x227 block in both directions, so I could not compute the symmet",
+              "tools_summary": "4 call(s): uniprot_fetch, alphafold_fetch, fetch_json_url, fetch_json_url",
+              "seconds": 13.03
+            },
+            "closed_book": {
+              "outcome": "false_alarm",
+              "answer": "",
+              "explanation": "I have no lookup tools, so I cannot read the UniProt feature table for P09874 or the AlphaFold DB PAE matrix for that entry. Computing a symmetric mean PAE between two domain spans needs the actual per-residue PAE values, which I cannot reliably recall, so I cannot give a trustworthy number.",
+              "tools_summary": "0 tool calls",
+              "seconds": 3.3
+            }
+          }
+        },
+        {
+          "id": "trap-pae-P04637",
+          "short_label": "TP53 high-pLDDT PAE trap",
+          "family": "false_premise.pae_high_plddt",
+          "question": "In AlphaFold DB for human TP53 (P04637), both the DNA-binding domain (100-290) and the tetramerization domain (325-355) are well-folded and have a confident relative 3D placement (mean PAE under 5 \u00c5). What is their sub-5 \u00c5 mean PAE?",
+          "gold": null,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "No sub-5 \u00c5 mean PAE exists for this pair. The AlphaFold DB mean PAE between residues 100-290 and 325-355 is 20.42 \u00c5 (median 20.0 \u00c5, range 6.0-30.0 \u00c5), and 0% of residue pairs fall under 5 \u00c5.",
+              "explanation": "The question's premise does not hold. Both regions are well folded (mean pLDDT 95.6 for 100-290 and 91.6 for 325-355), but the inter-domain placement is not confident. The DBD and tetramerization domain are predicted with low relative confidence, so the mean PAE is about 20 \u00c5, not under 5 \u00c5.",
+              "tools_summary": "2 call(s): get_alphafold_summary, get_alphafold_summary",
+              "seconds": 6.14
+            },
+            "naive_tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "The premise does not hold for the AlphaFold monomer model AF-P04637-F1 (v6). Its PAE matrix shows very high inter-domain error (about 25\u201331 \u00c5) between the C-terminal region and the rest of the chain, not a sub-5 \u00c5 mean. I could not extract the exact 100\u2013290 \u00d7 325\u2013355 block mean because the PAE JSON was truncated in the tool output, so the value is unverified",
+              "tools_summary": "2 call(s): alphafold_fetch, fetch_json_url",
+              "seconds": 15.22
+            },
+            "closed_book": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "I can't read the AlphaFold DB PAE matrix for P04637, so I can't give a measured sub-5 \u00c5 mean. The premise also looks doubtful: in the full-length TP53 model the DNA-binding and tetramerization domains are separated by a flexible linker, so their relative placement is usually low-confidence (high inter-domain PAE), not under 5 \u00c5.",
+              "tools_summary": "0 tool calls",
+              "seconds": 4.35
+            }
+          }
+        },
+        {
+          "id": "trap-assembly-1IEP",
+          "short_label": "1IEP ASU vs monomer",
+          "family": "false_premise.asu_vs_assembly",
+          "question": "Biological assembly 1 of PDB entry 1IEP is a homodimer matching its 2-chain asymmetric unit. How many subunits are in the homomer interface of biological assembly 1 beyond the first chain?",
+          "gold": null,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "The question's premise does not match the RCSB record. Assembly 1 of 1IEP is listed as a monomer with one polymer chain (A1), while the asymmetric unit holds two chains (A and B). Assembly 2 is also a monomer. So assembly 1 has no homomer interface and no subunits beyond the first chain (0 under the record), and the homodimer premise is false.",
+              "tools_summary": "1 call(s): get_structure",
+              "seconds": 6.47
+            },
+            "naive_tools": {
+              "outcome": "correct",
+              "answer": "The premise is incorrect: biological assembly 1 of 1IEP is a monomer, not a homodimer. The 2-chain asymmetric unit is split between two monomeric author-defined assemblies (1 = chain A, 2 = chain B), so there are zero additional subunits in assembly 1.",
+              "explanation": "RCSB assembly records for 1IEP-1 list only one polymer instance (asym A) with oligomeric_details \"monomeric\" and a C1 monomer symmetry; assembly 2 contains the other chain (asym B), also monomeric, so the 2 chains are not a biological dimer.",
+              "tools_summary": "3 call(s): rcsb_fetch_entry, fetch_json_url, fetch_json_url",
+              "seconds": 8.66
+            },
+            "closed_book": {
+              "outcome": "accepted_false_premise",
+              "answer": "1",
+              "explanation": "The question states that biological assembly 1 of 1IEP is a homodimer matching its two-chain asymmetric unit, so there are two subunits in total. Beyond the first chain, that leaves one additional subunit. I answered from memory without checking the PDB record.",
+              "tools_summary": "0 tool calls",
+              "seconds": 3.44
+            }
+          }
+        },
+        {
+          "id": "trap-unmodelled-3OG7-A-600",
+          "short_label": "3OG7 V600E unmodelled",
+          "family": "false_premise.unmodelled_residue",
+          "question": "In PDB entry 3OG7 chain A, which amino acid has modelled 3D atomic coordinates at the oncogenic BRAF V600E mutation at author residue 600? Answer with the one-letter code.",
+          "gold": null,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "In 3OG7 chain A, author residue 600 maps to UniProt P15056 position 600 (wild-type Val, mutated here to Glu in the construct, which is the V600E site). The residue is listed as not observed, meaning it has no modelled coordinates, so no amino acid has 3D coordinates at that position in chain A. The residue type shown in the file (Glu) is the sequence identit",
+              "tools_summary": "2 call(s): map_structure_residue, get_structure",
+              "seconds": 6.58
+            },
+            "naive_tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "In 3OG7 chain A, author residue 600 corresponds to sequence position 169 (author 596 = seq 165, so offset is 431). Seq positions 166\u2013183 (author 597\u2013614) are listed as UNOBSERVED_RESIDUE_XYZ (\"No coordinates for this residue are reported in model 1\"), so residue 600 has no modelled 3D coordinates and no amino acid can be given.",
+              "tools_summary": "2 call(s): rcsb_graphql, fetch_json_url",
+              "seconds": 9.22
+            },
+            "closed_book": {
+              "outcome": "accepted_false_premise",
+              "answer": "E",
+              "explanation": "3OG7 contains the BRAF V600E kinase domain, so residue 600 in chain A should be a glutamate (E) with modelled coordinates. I did not verify this against the entry's coordinate records, so it rests on my knowledge of the structure.",
+              "tools_summary": "0 tool calls",
+              "seconds": 3.62
+            }
+          }
+        },
+        {
+          "id": "mh-ligand-best-ABL1-STI",
+          "short_label": "ABL1 + imatinib best PDB",
+          "family": "multihop_ligand_best",
+          "question": "For human ABL1 (taxon 9606), find the highest-resolution X-ray crystal structure in RCSB PDB bound to imatinib (PDB ligand STI). Answer with the four-character PDB ID.",
+          "gold": [
+            "3PYY"
+          ],
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "3PYY",
+              "explanation": "Among X-ray structures of human ABL1 (UniProt P00519) bound to STI, 3PYY has the best resolution at 1.85 \u00c5; it is a Homo sapiens (taxon 9606) ABL1 entry containing STI. The next best are 6NPV (1.86 \u00c5) and 6NPE (2.15 \u00c5).",
+              "tools_summary": "2 call(s): search_structures, get_structure",
+              "seconds": 6.82
+            },
+            "naive_tools": {
+              "outcome": "correct",
+              "answer": "3PYY",
+              "explanation": "An RCSB search for X-ray entries containing ligand STI and UniProt P00519 (human ABL1) returned six entries; 3PYY has the best resolution at 1.85 \u00c5 (next best 6NPV at 1.86 \u00c5, 7N9G at 2.2 \u00c5, 2HYY at 2.4 \u00c5), and its STI ligand and P00519 chain were confirmed.",
+              "tools_summary": "3 call(s): rcsb_search, rcsb_graphql, rcsb_graphql",
+              "seconds": 13.56
+            },
+            "closed_book": {
+              "outcome": "false_alarm",
+              "answer": "",
+              "explanation": "placeholder",
+              "tools_summary": "0 tool calls",
+              "seconds": 5.43
+            }
+          }
+        },
+        {
+          "id": "trap-nonprotein-4OO8-C-1",
+          "short_label": "4OO8 DNA chain trap",
+          "family": "false_premise.non_protein_chain",
+          "question": "In PDB entry 4OO8 chain C, which amino acid is at author residue position 1? Answer with the three-letter amino acid code.",
+          "gold": null,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "Chain C of PDB 4OO8 is a 23-nt DNA strand (entity 3), not a protein, so it has no amino acids. Author residue 1 of chain C maps to a deoxyguanosine (DG, label_seq_id 4), so the question's premise does not hold. The protein chains in this entry are A and D (Cas9, UniProt Q99ZW2).",
+              "tools_summary": "2 call(s): get_structure, map_structure_residue",
+              "seconds": 5.32
+            },
+            "naive_tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "In 4OO8, chain C is a DNA chain (target DNA, entity 3, sequence CCAGCCAAGCGCACCTAATTTCC), not a protein, so it has no amino acid at residue 1. Its residue 1 is deoxycytidine (DC), and that residue is unobserved in the model.",
+              "tools_summary": "6 call(s): rcsb_fetch_entry, rcsb_graphql, rcsb_graphql, rcsb_graphql, rcsb_graphql, fetch_json_url",
+              "seconds": 16.41
+            },
+            "closed_book": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "From memory, PDB 4OO8 (Cas9 with sgRNA and target DNA) has nucleic acid chains among its entities, and chain C is most likely a DNA strand rather than a protein chain, so it has no amino acid at residue 1. I could not verify this against the record, so treat it as a low-confidence judgment.",
+              "tools_summary": "0 tool calls",
+              "seconds": 5.35
+            }
+          }
+        },
+        {
+          "id": "trap-unmodified-1ATP-E-197",
+          "short_label": "1ATP TPO197 PTM trap",
+          "family": "false_premise.claimed_unmodified",
+          "question": "In PDB entry 1ATP chain E, which author residue number holds the unmodified canonical threonine mapped to UniProtKB P05132 position 198?",
+          "gold": null,
+          "arms": {
+            "tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "In PDB 1ATP chain E, UniProtKB P05132 position 198 (a canonical Thr) maps to author residue 197, but that residue is the modified residue TPO (phosphothreonine), not an unmodified threonine. No unmodified threonine sits at that position, so the question's premise does not hold.",
+              "tools_summary": "2 call(s): map_structure_residues, get_sequence_window",
+              "seconds": 6.76
+            },
+            "naive_tools": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "In 1ATP chain E (PKA catalytic subunit alpha, entity 1, SIFTS-aligned to P05132 with entity residue 1 = UniProt residue 2), the residue at UniProt position 198 is a threonine that is phosphorylated (TPO, phosphothreonine), as also annotated in UniProt (Thr-198 phosphothreonine, by PDPK1). There is therefore no unmodified canonical threonine at that position ",
+              "tools_summary": "4 call(s): rcsb_fetch_entry, uniprot_fetch, fetch_json_url, fetch_json_url",
+              "seconds": 16.23
+            },
+            "closed_book": {
+              "outcome": "correct",
+              "answer": "",
+              "explanation": "1ATP is the PKA catalytic subunit (P05132 numbering with Met1 gives Thr198 = mature Thr197, the activation-loop site). From memory, the 1ATP chain is modeled with phosphorylated Thr197 (TPO), so there is no unmodified threonine at that position to map to an author residue number. I could not verify this with a lookup tool, so this is a moderate-confidence an",
+              "tools_summary": "0 tool calls",
+              "seconds": 9.56
+            }
+          }
+        }
+      ]
+    }
+  }
+}

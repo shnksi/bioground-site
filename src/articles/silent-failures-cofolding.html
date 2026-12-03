@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Silent failures in AI structure prediction — bioground</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23102030'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23ffffff'%3Eb%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">bioground</span>
+        <span class="brand-byline">Shashank Singhal</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav">
+          <li><a href="../index.html#workbench">Verifier</a></li>
+          <li><a href="../index.html#eval-v3">Eval v3</a></li>
+          <li><a href="../index.html#stack">Stack</a></li>
+          <li><a href="../index.html#ppp2r2b">PPP2R2B Study</a></li>
+          <li><a href="../index.html#writing" aria-current="page">Writing</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-wrap">
+    <p><a href="../index.html#writing">Back to bioground</a></p>
+    <h1>Silent failures in AI structure prediction (and the bugs hiding inside four frontier codebases)</h1>
+    <div class="article-meta">3 December 2026 | Field notes from building foldground and auditing Chai-1, Boltz, Protenix, and RCSB MCP</div>
+
+    <p>A stack trace on GPU minute 0 is a gift. The failures that actually waste weeks in computational drug discovery return exit code <code>0</code>, write a clean <code>.cif</code> file, print <code>pTM = 0.89</code>, and quietly violate the chemistry or physics you asked for.</p>
+
+    <p>While building <strong>foldground</strong> — an offline cross-engine pre-flight linter, compiler, and 3D physical auditor spanning AlphaFold 3 JSON, Boltz-2 YAML, Chai-1 FASTA + restraints CSV, and Protenix JSON — I audited the open-source repositories of four flagship bio-AI stacks: <code>chaidiscovery/chai-lab</code>, <code>jwohlwend/boltz</code>, <code>bytedance/Protenix</code>, and <code>rcsb/rcsb-mcp</code>.</p>
+
+    <h2>Five real bugs across four frontier bio-AI repositories</h2>
+    <p>Every bug below was reproduced with a failing standalone test against upstream <code>main</code>/<code>master</code>, checked against upstream issues and PRs (zero duplicates), and patched cleanly on isolated branches.</p>
+
+    <h3>1. Protenix: an <code>"ion"</code> entity silently overwrites your protein's MSA and templates</h3>
+    <p>In <code>protenix/data/msa/msa_featurizer.py</code> and <code>protenix/data/template/template_featurizer.py</code>, both inference featurizers handle <code>proteinChain</code>, <code>rnaSequence</code>, <code>dnaSequence</code>, and <code>ligand</code> — and omit the documented <code>ion</code> entity type. Unmapped <code>asym_id_int</code> indices resolve to <code>-1</code> in <code>map_to_standard()</code>, indexing the last column of the feature array. Place an ion after a protein and it copies the protein's C-terminal MSA/template; place an ion <strong>before</strong> a protein and <code>curr_aid</code> shifts, overwriting every protein residue with its own C-terminal residue (<code>[0, 13, 13, 13, 13, 13]</code>); run an ion-only input and it crashes with <code>IndexError</code>.</p>
+
+    <h3>2. Protenix: AF3 clash thresholds silently ignored and clash counts cast to <code>torch.bool</code></h3>
+    <p>In <code>protenix/model/sample_confidence.py:410</code>, <code>calculate_clash()</code> passes the configured AF3 threshold into <code>vdw_clash_threshold</code> while setting <code>compute_vdw_clash=False</code> — silently reverting to the hardcoded 1.1 &Aring; default and changing <code>has_clash</code> and <code>ranking_score</code>. Meanwhile, <code>protenix/metrics/clash.py:196</code> allocates <code>af3_clash_details</code> with <code>dtype=torch.bool</code> instead of <code>torch.float32</code>, flattening clash counts and fractions (e.g. <code>[2.0, 0.5]</code>) into <code>[True, True]</code>.</p>
+
+    <h3>3. Chai-1 (<code>chai-lab</code>): <code>is_d_polypeptide</code> is always <code>False</code></h3>
+    <p>In <code>chai_lab/data/parsing/structure/all_atom_entity_data.py</code>, <code>process_entity()</code> evaluates <code>gemmi_entity == gemmi.PolymerType.PeptideD</code> — comparing a <code>gemmi.Entity</code> instance to a <code>gemmi.PolymerType</code> enum instead of checking <code>gemmi_entity.polymer_type</code>. Every D-peptide parses with <code>is_d_polypeptide=False</code>.</p>
+
+    <h3>4. Boltz: <code>compute_interfaces</code> parameter shadows the module function</h3>
+    <p>In <code>src/boltz/data/parse/mmcif.py</code>, <code>parse_mmcif(..., compute_interfaces: bool = True)</code> shadows the module-level <code>compute_interfaces(atom_data, chain_data)</code> function. Executing <code>interfaces = compute_interfaces(atoms, chains)</code> calls <code>True(atoms, chains)</code>, throwing <code>TypeError: 'bool' object is not callable</code> on every default <code>parse_mmcif()</code> and <code>parse_pdb()</code> invocation.</p>
+
+    <h3>5. RCSB MCP: interactive GraphiQL editor links return HTTP 405</h3>
+    <p>In <code>src/rcsb_mcp/seqcoord.py:269</code>, a single-character typo (<code>SEQCOORD_GRAPHQL_URL</code> instead of <code>SEQCOORD_GRAPHIQL_URL</code>) points browser links at the POST-only <code>/graphql</code> API (HTTP 405 on GET) rather than <code>/graphiql/index.html</code> (HTTP 200).</p>
+
+    <h2>Input and post-flight traps caught by <code>foldground</code></h2>
+    <p>Even with clean upstream code, workflows silently break before and after GPU inference:</p>
+    <ul>
+      <li><strong>Chai-1 sequential chain drift:</strong> custom FASTA headers like <code>&gt;protein|hbb</code> are ignored in favor of <code>A, B, C</code>; referencing <code>hbb</code> in <code>restraints.csv</code> drops the restraint silently.</li>
+      <li><strong>Author numbering vs. 1-based FASTA:</strong> targeting <code>E6</code> on hemoglobin beta FASTA hits Proline 6, not Glu6 (position 7).</li>
+      <li><strong>Chemistry &amp; PTM traps:</strong> <code>SEP</code> placed on Threonine, uracil <code>U</code> in a DNA chain, pentavalent carbon SMILES, unstripped <code>.[Na+]</code> salts, and unassigned tetrahedral stereocenters.</li>
+      <li><strong>3D coordinate traps:</strong> naive clash detectors misflag covalent drugs like sotorasib (<code>MOV</code>) on KRAS G12C (<code>6OIM</code>) unless mmCIF <code>_struct_conn</code> bonds are respected; single-chain <code>ipTM = 0.0</code>, non-best <code>model_idx_0</code> ranking, and high-pLDDT / high-PAE (&gt;20 &Aring;) domains mislead downstream triage.</li>
+    </ul>
+
+    <p><code>foldground</code> bundles RDKit chemistry validation, 4-engine compilation (AF3, Boltz-2, Chai-1, Protenix), <code>gemmi</code> 3D physical auditing, confidence/PAE/log honesty checks, standalone HTML/Markdown reports, and a 5-tool MCP server in one typed Python package. You can test the client-side pre-flight linter directly in the <a href="../index.html#workbench">browser workbench</a>.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>bioground — Verification, evals, and reliability tooling for Bio AI</span>
+      <span><a href="../index.html">Home</a> &middot; <a href="https://github.com/shnksi/protein-ground">GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

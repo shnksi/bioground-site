@@ -1,0 +1,9 @@
+{
+  "name": "bioground-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "python3 -m http.server 4380 --directory src"
+  }
+}
